@@ -1,0 +1,42 @@
+prometheus:
+  prometheusSpec:
+    retention: 30d
+    retentionSize: "40GB"
+    replicas: 1
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        cpu: 2
+        memory: 4Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          resources:
+            requests:
+              storage: 50Gi
+
+loki:
+  persistence:
+    size: 20Gi
+  config:
+    chunk_store_config:
+      max_look_back_period: 720h
+    table_manager:
+      retention_period: 720h
+    limits_config:
+      ingestion_rate_mb: 32
+      ingestion_burst_size_mb: 64
+
+grafana:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  persistence:
+    size: 10Gi

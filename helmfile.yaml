@@ -1,0 +1,51 @@
+environments:
+  staging:
+    values:
+      - environments/staging/values.yaml
+  production:
+    values:
+      - environments/production/values.yaml
+
+---
+
+repositories:
+  - name: prometheus-community
+    url: https://prometheus-community.github.io/helm-charts
+  - name: grafana
+    url: https://grafana.github.io/helm-charts
+  - name: jaegertracing
+    url: https://jaegertracing.github.io/helm-charts
+  - name: open-telemetry
+    url: https://open-telemetry.github.io/opentelemetry-helm-charts
+
+releases:
+  - name: kube-prometheus-stack
+    namespace: monitoring
+    chart: prometheus-community/kube-prometheus-stack
+    version: "58.0.0"
+    values:
+      - values/prometheus.yaml
+    set:
+      - name: grafana.adminPassword
+        value: {{ requiredEnv "GRAFANA_ADMIN_PASSWORD" }}
+
+  - name: loki-stack
+    namespace: monitoring
+    chart: grafana/loki-stack
+    version: "2.10.2"
+    values:
+      - values/loki.yaml
+
+  - name: jaeger
+    namespace: monitoring
+    chart: jaegertracing/jaeger
+    version: "3.3.1"
+    values:
+      - values/jaeger.yaml
+
+  - name: opentelemetry-collector
+    namespace: monitoring
+    chart: open-telemetry/opentelemetry-collector
+    version: "0.90.0"
+    values:
+      - values/otel-collector.yaml
